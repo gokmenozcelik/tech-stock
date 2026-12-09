@@ -61,8 +61,9 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getQty(model,part){return products.filter(p=>p.phone_model===model&&p.part_name.toLowerCase()===part.toLowerCase()).reduce((n,p)=>n+Number(p.quantity||0),0)}
 function pageHTML(model){
- const rows=parts.map(part=>{const qty=getQty(model,part);return '<tr><td>'+esc(part)+'</td><td class="qty">'+qty+'</td><td class="stock '+(qty===0?'low':'')+'">'+(qty===0?'Stok yok':'Stokta')+'</td></tr>'}).join('');
- return '<section class="model-page"><div class="model-box"><div class="model-box-head"><strong>'+esc(model)+'</strong><span class="tag">YEDEK PARÇA</span></div><table><thead><tr><th>PARÇA TÜRÜ</th><th>ADET</th><th>DURUM</th></tr></thead><tbody>'+rows+'</tbody></table><div class="empty-note">Bu model için 9 parça kalemi listelenir.</div></div></section>';
+ const modelParts=(model==="iPhone 8"||model==="iPhone 8 Plus")?["LCD Black","LCD White","OLED",...parts.filter(p=>p!=="LCD"&&p!=="OLED")]:parts;
+ const rows=modelParts.map(part=>{const qty=getQty(model,part);return '<tr><td>'+esc(part)+'</td><td class="qty">'+qty+'</td><td class="stock '+(qty===0?'low':'')+'">'+(qty===0?'Stok yok':'Stokta')+'</td></tr>'}).join('');
+ return '<section class="model-page"><div class="model-box"><div class="model-box-head"><strong>'+esc(model)+'</strong><span class="tag">YEDEK PARÇA</span></div><table><thead><tr><th>PARÇA TÜRÜ</th><th>ADET</th><th>DURUM</th></tr></thead><tbody>'+rows+'</tbody></table><div class="empty-note">Bu model için parça kalemleri listelenir.</div></div></section>';
 }
 function getLowStockItems(){
  const grouped=new Map();
