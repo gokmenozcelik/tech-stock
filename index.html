@@ -5,49 +5,84 @@
 <title>TECH STOCK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#0d1119;--panel:#151d2a;--line:#2b394d;--txt:#edf3fb;--muted:#9aabc0;--blue:#69aefc;--amber:#ffc36b;--red:#ff7b83;--green:#63d6a0}
+:root{color-scheme:dark;--bg:#0d1119;--panel:#151d2a;--panel2:#1d2939;--line:#2b394d;--txt:#edf3fb;--muted:#9aabc0;--blue:#69aefc;--amber:#ffc36b;--green:#63d6a0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:16px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#101722;position:sticky;top:0;z-index:2}
+header{padding:15px max(18px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#101722;position:sticky;top:0;z-index:3}
 .brand{display:flex;gap:12px;align-items:center}.logo{background:#203a5b;color:var(--blue);padding:10px;border-radius:12px;font-size:22px}.brand strong{letter-spacing:1px}.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
-main{max-width:1100px;margin:26px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:25px;margin:0}.muted{color:var(--muted)}
-button,input{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer;background:var(--blue);color:#081321}.secondary{background:#1d2939;color:var(--txt);border:1px solid var(--line)}
-input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0f1722;color:var(--txt)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.stat small{color:var(--muted)}.stat b{display:block;font-size:27px;margin-top:8px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar input{flex:1;min-width:200px}
-table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:13px 11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}td{font-size:14px}
-.pill{font-size:12px;border-radius:30px;padding:5px 9px;background:#19392f;color:var(--green)}.pill.low{background:#493624;color:var(--amber)}
-.tablewrap{overflow:auto}.empty{text-align:center;padding:35px;color:var(--muted)}.note{font-size:12px;color:var(--muted);margin-top:15px;line-height:1.5}.status{font-size:12px;color:var(--green)}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}main{margin:18px auto}.top h1{font-size:22px}header{padding:14px 18px}}
+main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:24px;margin:0}.muted{color:var(--muted)}button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--panel2);color:var(--txt)}button:disabled{opacity:.35;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}
+.navigator{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px}.model-count{color:var(--muted);font-size:13px;text-align:center;flex:1}.model-name{font-size:20px;font-weight:750;text-align:center;margin:0 0 12px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:16px}.track::-webkit-scrollbar{display:none}
+.model-page{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0}
+.model-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:460px}
+.model-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.model-box-head strong{font-size:18px}.tag{font-size:11px;color:var(--blue);background:#203a5b;padding:5px 8px;border-radius:20px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;letter-spacing:.5px}td{font-size:14px}.qty{font-weight:750;font-variant-numeric:tabular-nums}.stock{font-size:12px;color:var(--green)}.low{color:var(--amber)}.empty-note{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}
+.status{font-size:12px;color:var(--green);margin-top:5px}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
+@media(max-width:600px){header{padding:13px 15px}main{margin:16px auto;padding:0 12px}.stats{gap:8px}.stat{padding:11px}.stat b{font-size:22px}.model-box{padding:11px;min-height:420px}th,td{padding:11px 7px}.top h1{font-size:21px}.navigator button{padding:9px 11px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">▣</div><div><strong>TECH STOCK</strong><div class="sub">STOK YÖNETİM SİSTEMİ</div></div></div><span class="sub">USD ($)</span></header>
+<header><div class="brand"><div class="logo">▣</div><div><strong>TECH STOCK</strong><div class="sub">IPHONE YEDEK PARÇA STOKU</div></div></div><span class="sub">USD ($)</span></header>
 <main>
-<div class="top"><div><h1>Stok Durumu</h1><div class="muted">Ortak stok listesi · Herkese açık görüntüleme</div><div id="syncStatus" class="status">Veritabanına bağlanılıyor…</div></div></div>
-<section class="stats"><div class="stat"><small>Ürün çeşidi</small><b id="types">0</b></div><div class="stat"><small>Toplam adet</small><b id="units">0</b></div><div class="stat"><small>Kritik stok</small><b id="low">0</b></div></section>
-<div class="toolbar"><input id="search" placeholder="Ürün veya telefon modeli ara…" oninput="render()"><button class="secondary" onclick="loadProducts()">↻ Yenile</button></div>
-<section class="card"><div class="tablewrap"><table><thead><tr><th>TELEFON MODELİ</th><th>PARÇA</th><th>STOK</th><th>STOK DURUMU</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" style="display:none">Henüz ürün eklenmedi.</div></section>
-<p class="note">Bu sayfa herkese açık salt okunur stok görünümüdür. Ürün ekleme, düzenleme ve silme işlemleri ziyaretçilere kapalıdır.</p>
+ <div class="top"><div><h1>iPhone Stok Tablosu</h1><div class="muted">Modeller arasında sağa ve sola kaydır</div><div id="syncStatus" class="status">Veritabanına bağlanılıyor…</div></div><button onclick="loadProducts()">↻ Yenile</button></div>
+ <section class="stats">
+  <div class="stat"><small>Kayıtlı parça çeşidi</small><b id="types">0</b></div>
+  <div class="stat"><small>Toplam stok adedi</small><b id="units">0</b></div>
+  <div class="stat"><small>Stok bekleyen parça</small><b id="low">0</b></div>
+ </section>
+ <div class="navigator">
+  <button id="prev" onclick="moveModel(-1)">‹ Geri</button>
+  <div class="model-count" id="modelCount">Model 1 / 1</div>
+  <button id="next" onclick="moveModel(1)">İleri ›</button>
+ </div>
+ <div class="model-name" id="currentModel">iPhone 7</div>
+ <div class="track" id="track" aria-label="iPhone modelleri arasında yatay kaydırma"></div>
+ <p class="note">Stok adetleri ortak veritabanından okunur. Bu sayfa herkese açıktır; ziyaretçiler stokları görüntüleyebilir ancak değiştiremez.</p>
 </main>
 <script>
 const SUPABASE_URL="https://umgwrgratvheprmbmlbd.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_a17Y9jpWozcO0_EAPaiz1Q_B5kb-Cas";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let products=[];
+const models=[
+ "iPhone 7","iPhone 7 Plus","iPhone 8","iPhone 8 Plus","iPhone X","iPhone XR","iPhone XS","iPhone XS Max",
+ "iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone SE (2. nesil)",
+ "iPhone 12 mini","iPhone 12","iPhone 12 Pro","iPhone 12 Pro Max",
+ "iPhone 13 mini","iPhone 13","iPhone 13 Pro","iPhone 13 Pro Max","iPhone SE (3. nesil)",
+ "iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max",
+ "iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max",
+ "iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 16e",
+ "iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max","iPhone Air","iPhone 17e",
+ "iPhone 18 Pro","iPhone 18 Pro Max","iPhone Duo"
+];
+const parts=["LCD","OLED","Batarya","Charging Port","Back Camera","Back Camera Lens","Front Camera","Ear Speaker","Loudspeaker"];
+let products=[],activeIndex=0;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getQty(model,part){return products.filter(p=>p.phone_model===model&&p.part_name.toLowerCase()===part.toLowerCase()).reduce((n,p)=>n+Number(p.quantity||0),0)}
+function pageHTML(model){
+ const rows=parts.map(part=>{const qty=getQty(model,part);return '<tr><td>'+esc(part)+'</td><td class="qty">'+qty+'</td><td class="stock '+(qty===0?'low':'')+'">'+(qty===0?'Stok yok':'Stokta')+'</td></tr>'}).join('');
+ return '<section class="model-page"><div class="model-box"><div class="model-box-head"><strong>'+esc(model)+'</strong><span class="tag">YEDEK PARÇA</span></div><table><thead><tr><th>PARÇA TÜRÜ</th><th>ADET</th><th>DURUM</th></tr></thead><tbody>'+rows+'</tbody></table><div class="empty-note">Bu model için 9 parça kalemi listelenir.</div></div></section>';
+}
+function render(){
+ $('track').innerHTML=models.map(pageHTML).join('');
+ $('types').textContent=products.length;
+ $('units').textContent=products.reduce((s,p)=>s+Number(p.quantity||0),0);
+ $('low').textContent=products.filter(p=>Number(p.quantity||0)<=Number(p.minimum_stock||0)).length;
+ updateNavigator();
+}
+function updateNavigator(){
+ $('currentModel').textContent=models[activeIndex];
+ $('modelCount').textContent='Model '+(activeIndex+1)+' / '+models.length;
+ $('prev').disabled=activeIndex===0;$('next').disabled=activeIndex===models.length-1;
+}
+function moveModel(delta){const target=Math.max(0,Math.min(models.length-1,activeIndex+delta));goTo(target)}
+function goTo(index){activeIndex=index;const page=$('track').children[index];if(page)page.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});updateNavigator()}
+$('track').addEventListener('scroll',()=>{const width=$('track').clientWidth;if(!width)return;const index=Math.round($('track').scrollLeft/width);if(index!==activeIndex&&index>=0&&index<models.length){activeIndex=index;updateNavigator()}});
 async function loadProducts(){
  $('syncStatus').textContent='Senkronize ediliyor…';
  const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock').order('phone_model').order('part_name');
  if(error){$('syncStatus').textContent='Veri alınamadı: '+error.message;return}
- products=data||[];$('syncStatus').textContent='✓ Herkese açık stok listesi güncel';render();
-}
-function render(){
- const q=$('search').value.toLowerCase(),shown=products.filter(p=>(p.phone_model+' '+p.part_name).toLowerCase().includes(q));
- $('types').textContent=products.length;$('units').textContent=products.reduce((s,p)=>s+p.quantity,0);
- $('low').textContent=products.filter(p=>p.quantity<=p.minimum_stock).length;
- $('rows').innerHTML=shown.map(p=>'<tr><td><b>'+esc(p.phone_model)+'</b></td><td>'+esc(p.part_name)+'</td><td><span class="pill '+(p.quantity<=p.minimum_stock?'low':'')+'">'+p.quantity+' adet</span></td><td>'+(p.quantity<=p.minimum_stock?'Minimum stokta veya altında':'Stok yeterli')+'</td></tr>').join('');
- $('empty').style.display=shown.length?'none':'block';
+ products=data||[];$('syncStatus').textContent='✓ Bulut veritabanıyla senkronize';render();
 }
 loadProducts();
 </script>
