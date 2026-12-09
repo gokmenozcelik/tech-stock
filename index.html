@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10p
 </head>
 <body>
 <header><div class="brand"><div class="logo">▣</div><div><strong>TECH STOCK</strong><div class="sub">IPHONE YEDEK PARÇA STOKU</div></div></div><span class="sub">USD ($)</span></header>
-<div id="lowBanner" class="low-banner" role="status" aria-live="polite"><span class="low-banner-label">⚠ DÜŞÜK STOK UYARISI</span><div id="lowBannerTrack" class="low-banner-track"></div></div>
+<div id="lowBanner" class="low-banner" role="status" aria-live="polite"><span class="low-banner-label">⚠ STOKU BİTEN PARÇALAR</span><div id="lowBannerTrack" class="low-banner-track"></div></div>
 <main>
  <div class="top"><div><h1>iPhone Stok Tablosu</h1><div class="muted">Modeller arasında sağa ve sola kaydır</div><div id="syncStatus" class="status">Veritabanına bağlanılıyor…</div></div><button onclick="loadProducts()">↻ Yenile</button></div>
  <section class="stats">
@@ -72,7 +72,7 @@ function getLowStockItems(){
   if(!grouped.has(key))grouped.set(key,{model:p.phone_model,part:p.part_name,qty:0,minimum:0});
   const item=grouped.get(key);item.qty+=Number(p.quantity||0);item.minimum=Math.max(item.minimum,Number(p.minimum_stock||0));
  });
- return [...grouped.values()].filter(x=>x.qty<=x.minimum).sort((a,b)=>a.qty-b.qty);
+ return [...grouped.values()].filter(x=>x.qty===0).sort((a,b)=>a.model.localeCompare(b.model,"tr")||a.part.localeCompare(b.part,"tr"));
 }
 function renderLowBanner(){
  const items=getLowStockItems(),banner=$('lowBanner'),track=$('lowBannerTrack');
