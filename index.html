@@ -17,12 +17,13 @@ main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-
 .model-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:460px}
 .model-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.model-box-head strong{font-size:18px}.tag{font-size:11px;color:var(--blue);background:#203a5b;padding:5px 8px;border-radius:20px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;letter-spacing:.5px}td{font-size:14px}.qty{font-weight:750;font-variant-numeric:tabular-nums}.stock{font-size:12px;color:var(--green)}.low{color:var(--amber)}.empty-note{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}
-.status{font-size:12px;color:var(--green);margin-top:5px}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
+.status{font-size:12px;color:var(--green);margin-top:5px}.low-banner{display:none;background:#7f1d1d;border-bottom:1px solid #ef4444;color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;font-weight:750;letter-spacing:.3px}.low-banner.show{display:block}.low-banner-label{display:inline-block;background:#b91c1c;padding:0 14px;margin-right:14px}.low-banner-track{display:inline-flex;min-width:max-content;animation:stockTicker 26s linear infinite}.low-banner-content{padding-right:48px}.low-banner:hover .low-banner-track{animation-play-state:paused}@keyframes stockTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.low-banner-track{animation:none;white-space:normal;display:block;padding-left:12px}}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
 @media(max-width:600px){header{padding:13px 15px}main{margin:16px auto;padding:0 12px}.stats{gap:8px}.stat{padding:11px}.stat b{font-size:22px}.model-box{padding:11px;min-height:420px}th,td{padding:11px 7px}.top h1{font-size:21px}.navigator button{padding:9px 11px}}
 </style>
 </head>
 <body>
 <header><div class="brand"><div class="logo">▣</div><div><strong>TECH STOCK</strong><div class="sub">IPHONE YEDEK PARÇA STOKU</div></div></div><span class="sub">USD ($)</span></header>
+<div id="lowBanner" class="low-banner" role="status" aria-live="polite"><span class="low-banner-label">⚠ DÜŞÜK STOK UYARISI</span><div id="lowBannerTrack" class="low-banner-track"></div></div>
 <main>
  <div class="top"><div><h1>iPhone Stok Tablosu</h1><div class="muted">Modeller arasında sağa ve sola kaydır</div><div id="syncStatus" class="status">Veritabanına bağlanılıyor…</div></div><button onclick="loadProducts()">↻ Yenile</button></div>
  <section class="stats">
@@ -63,8 +64,25 @@ function pageHTML(model){
  const rows=parts.map(part=>{const qty=getQty(model,part);return '<tr><td>'+esc(part)+'</td><td class="qty">'+qty+'</td><td class="stock '+(qty===0?'low':'')+'">'+(qty===0?'Stok yok':'Stokta')+'</td></tr>'}).join('');
  return '<section class="model-page"><div class="model-box"><div class="model-box-head"><strong>'+esc(model)+'</strong><span class="tag">YEDEK PARÇA</span></div><table><thead><tr><th>PARÇA TÜRÜ</th><th>ADET</th><th>DURUM</th></tr></thead><tbody>'+rows+'</tbody></table><div class="empty-note">Bu model için 9 parça kalemi listelenir.</div></div></section>';
 }
+function getLowStockItems(){
+ const grouped=new Map();
+ products.forEach(p=>{
+  const key=p.phone_model+'||'+p.part_name.toLowerCase();
+  if(!grouped.has(key))grouped.set(key,{model:p.phone_model,part:p.part_name,qty:0,minimum:0});
+  const item=grouped.get(key);item.qty+=Number(p.quantity||0);item.minimum=Math.max(item.minimum,Number(p.minimum_stock||0));
+ });
+ return [...grouped.values()].filter(x=>x.qty<=x.minimum).sort((a,b)=>a.qty-b.qty);
+}
+function renderLowBanner(){
+ const items=getLowStockItems(),banner=$('lowBanner'),track=$('lowBannerTrack');
+ if(!items.length){banner.classList.remove('show');track.innerHTML='';return}
+ const message=items.map(x=>'⚠ '+esc(x.model)+' – '+esc(x.part)+': '+x.qty+' adet (Min. '+x.minimum+')').join('　　•　　');
+ track.innerHTML='<span class="low-banner-content">'+message+'</span><span class="low-banner-content" aria-hidden="true">'+message+'</span>';
+ banner.classList.add('show');
+}
 function render(){
  $('track').innerHTML=models.map(pageHTML).join('');
+ renderLowBanner();
  $('types').textContent=products.length;
  $('units').textContent=products.reduce((s,p)=>s+Number(p.quantity||0),0);
  $('low').textContent=products.filter(p=>Number(p.quantity||0)<=Number(p.minimum_stock||0)).length;
