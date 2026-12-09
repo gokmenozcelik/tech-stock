@@ -17,7 +17,7 @@ main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-
 .model-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:460px}
 .model-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.model-box-head strong{font-size:18px}.tag{font-size:11px;color:var(--blue);background:#203a5b;padding:5px 8px;border-radius:20px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;letter-spacing:.5px}td{font-size:14px}.qty{font-weight:750;font-variant-numeric:tabular-nums}.stock{font-size:12px;color:var(--green)}.low{color:var(--amber)}.empty-note{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}
-.status{font-size:12px;color:var(--green);margin-top:5px}.low-banner{display:none;background:#7f1d1d;border-bottom:1px solid #ef4444;color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;font-weight:750;letter-spacing:.3px}.low-banner.show{display:block}.low-banner-track{display:flex;width:max-content;min-width:max-content;will-change:transform;animation:stockTicker 10s linear infinite!important}.low-banner-content{display:block;flex:none;white-space:nowrap;padding-right:48px}@keyframes stockTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
+.status{font-size:12px;color:var(--green);margin-top:5px}.low-banner{display:none;background:#7f1d1d;border-bottom:1px solid #ef4444;color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;font-weight:750;letter-spacing:.3px}.low-banner.show{display:block}.low-banner-track{display:flex;width:max-content;min-width:max-content;will-change:transform;animation:stockTicker 15s linear infinite!important}.low-banner-content{display:block;flex:none;white-space:nowrap;padding-right:48px}@keyframes stockTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
 @media(max-width:600px){header{padding:11px 12px}.header-left{gap:9px}.menu-button{width:39px;height:39px}.brand{gap:9px}.logo{padding:8px;font-size:20px}main{margin:16px auto;padding:0 12px}.stats{gap:8px}.stat{padding:11px}.stat b{font-size:22px}.model-box{padding:11px;min-height:420px}th,td{padding:11px 7px}.top h1{font-size:21px}.navigator button{padding:9px 11px}}
 </style>
 </head>
@@ -81,7 +81,7 @@ function renderLowBanner(){
  const message=items.map(x=>'⚠ '+esc(x.model)+' – '+esc(x.part)+': '+x.qty+' adet (Min. '+x.minimum+')').join('　　•　　');
  track.innerHTML='<span class="low-banner-content">'+message+'</span><span class="low-banner-content" aria-hidden="true">'+message+'</span>';
  banner.classList.add('show');
- track.style.animation='stockTicker 10s linear infinite';
+ track.style.animation='stockTicker 15s linear infinite';
 }
 function render(){
  $('track').innerHTML=models.map(pageHTML).join('');
