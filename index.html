@@ -105,14 +105,20 @@ function openModal() {editId=null;$('modalTitle').textContent='Yeni ürün';['mo
 function closeModal(){$('modal').classList.remove('show')}
 async function saveProduct(){
  const phone_model=$('model').value.trim(),part_name=$('part').value.trim();
- const quantityText=$('qty').value.trim(),minimumText=$('min').value.trim();
- const quantity=Number(quantityText),minimum_stock=Number(minimumText);
- if(!phone_model||!part_name||quantityText===''||minimumText===''||!Number.isInteger(quantity)||!Number.isInteger(minimum_stock)||quantity<0||minimum_stock<0){ $('formMsg').textContent='Telefon modeli, parça türü ve sıfır veya daha büyük tam sayı stok değerlerini gir.';return}
- // Price columns remain zero in the database for compatibility; prices are not used or shown in the app.
+ const quantityRaw=$('qty').value.trim(),minimumRaw=$('min').value.trim();
+ // iPhone/Safari number inputs can return an empty value while the field is being edited.
+ const quantity=quantityRaw===''?0:Number(quantityRaw);
+ const minimum_stock=minimumRaw===''?0:Number(minimumRaw);
+ if(!phone_model||!part_name||!Number.isFinite(quantity)||!Number.isFinite(minimum_stock)||!Number.isInteger(quantity)||!Number.isInteger(minimum_stock)||quantity<0||minimum_stock<0){
+  $('formMsg').textContent='Telefon modeli ve parça türünü yaz; stok ve minimum stok alanlarına 0 veya daha büyük tam sayı gir.';
+  return;
+ }
  const payload={phone_model,part_name,quantity,minimum_stock,buy_price:0,sell_price:0};
- let result=editId?await sb.from('inventory').update(payload).eq('id',editId):await sb.from('inventory').insert(payload);
- if(result.error){$('formMsg').textContent=result.error.message;return}
- closeModal();await loadProducts()
+ const result=editId
+  ?await sb.from('inventory').update(payload).eq('id',editId)
+  :await sb.from('inventory').insert(payload);
+ if(result.error){$('formMsg').textContent='Kaydedilemedi: '+result.error.message;return}
+ closeModal();await loadProducts();
 }
 async function adjust(id,delta){let p=products.find(x=>x.id===id);if(!p||p.quantity+delta<0){alert('Stok sıfırın altına inemez.');return}
  const {error}=await sb.from('inventory').update({quantity:p.quantity+delta}).eq('id',id);
