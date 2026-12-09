@@ -81,7 +81,7 @@ function renderLowBanner(){
  const message=items.map(x=>'⚠ '+esc(x.model)+' – '+esc(x.part)+': '+x.qty+' adet (Min. '+x.minimum+')').join('　　 • 　　 ');
  track.innerHTML='<span class="low-banner-content">'+message+'</span><span class="low-banner-content" aria-hidden="true">'+message+'</span>';
  banner.classList.add('show');
- const setTickerSpeed=()=>{const distance=track.scrollWidth/2;track.style.animationDuration=Math.max(45,distance/4.2)+'s'};
+ const setTickerSpeed=()=>{const distance=track.scrollWidth/2;track.style.animationDuration=(distance/35)+'s'};
  requestAnimationFrame(setTickerSpeed);
  if(!window.stockTickerResizeBound){window.addEventListener('resize',()=>requestAnimationFrame(setTickerSpeed));window.stockTickerResizeBound=true;}
 }
