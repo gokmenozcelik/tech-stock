@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#0d1119;--panel:#151d2a;--panel2:#1d2939;--line:#2b394d;--txt:#edf3fb;--muted:#9aabc0;--blue:#69aefc;--amber:#ffc36b;--green:#63d6a0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:15px max(18px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#101722;position:sticky;top:0;z-index:3}
-.brand{display:flex;gap:12px;align-items:center}.logo{background:#203a5b;color:var(--blue);padding:10px;border-radius:12px;font-size:22px}.brand strong{letter-spacing:1px}.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
+.header-left{display:flex;align-items:center;gap:13px}.menu-button{width:42px;height:42px;padding:0;font-size:21px;display:grid;place-items:center;background:var(--panel2)}.menu-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:8;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}.menu-backdrop.open{opacity:1;visibility:visible}.model-drawer{position:fixed;z-index:9;inset:0 auto 0 0;width:min(340px,88vw);background:#111a27;border-right:1px solid var(--line);padding:20px 16px;transform:translateX(-102%);transition:transform .24s ease;display:flex;flex-direction:column;box-shadow:18px 0 45px rgba(0,0,0,.35)}.model-drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.drawer-head strong{font-size:19px}.drawer-close{font-size:25px;width:40px;height:40px;padding:0}.model-search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;padding:12px;margin-bottom:12px;outline:none}.model-search:focus{border-color:var(--blue)}.model-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px}.model-option{width:100%;text-align:left;background:transparent;border-color:transparent;padding:11px 12px;font-weight:550}.model-option:hover,.model-option.active{background:#203a5b;border-color:#34577d;color:#fff}.model-option small{float:right;color:var(--muted);font-size:11px}.model-empty{color:var(--muted);padding:14px 10px;font-size:13px}.brand{display:flex;gap:12px;align-items:center}.logo{background:#203a5b;color:var(--blue);padding:10px;border-radius:12px;font-size:22px}.brand strong{letter-spacing:1px}.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
 main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:24px;margin:0}.muted{color:var(--muted)}button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--panel2);color:var(--txt)}button:disabled{opacity:.35;cursor:default}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}
 .navigator{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px}.model-count{color:var(--muted);font-size:13px;text-align:center;flex:1}.model-name{font-size:20px;font-weight:750;text-align:center;margin:0 0 12px}
@@ -18,11 +18,12 @@ main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-
 .model-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.model-box-head strong{font-size:18px}.tag{font-size:11px;color:var(--blue);background:#203a5b;padding:5px 8px;border-radius:20px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;letter-spacing:.5px}td{font-size:14px}.qty{font-weight:750;font-variant-numeric:tabular-nums}.stock{font-size:12px;color:var(--green)}.low{color:var(--amber)}.empty-note{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}
 .status{font-size:12px;color:var(--green);margin-top:5px}.low-banner{display:none;background:#7f1d1d;border-bottom:1px solid #ef4444;color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;font-weight:750;letter-spacing:.3px}.low-banner.show{display:block}.low-banner-label{display:inline-block;background:#b91c1c;padding:0 14px;margin-right:14px}.low-banner-track{display:inline-flex;min-width:max-content;animation:stockTicker 1s linear infinite}.low-banner-content{padding-right:48px}.low-banner:hover .low-banner-track{animation-play-state:paused}@keyframes stockTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.low-banner-track{animation:none;white-space:normal;display:block;padding-left:12px}}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}
-@media(max-width:600px){header{padding:13px 15px}main{margin:16px auto;padding:0 12px}.stats{gap:8px}.stat{padding:11px}.stat b{font-size:22px}.model-box{padding:11px;min-height:420px}th,td{padding:11px 7px}.top h1{font-size:21px}.navigator button{padding:9px 11px}}
+@media(max-width:600px){header{padding:11px 12px}.header-left{gap:9px}.menu-button{width:39px;height:39px}.brand{gap:9px}.logo{padding:8px;font-size:20px}main{margin:16px auto;padding:0 12px}.stats{gap:8px}.stat{padding:11px}.stat b{font-size:22px}.model-box{padding:11px;min-height:420px}th,td{padding:11px 7px}.top h1{font-size:21px}.navigator button{padding:9px 11px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">▣</div><div><strong>TECH STOCK</strong><div class="sub">IPHONE YEDEK PARÇA STOKU</div></div></div><span class="sub">USD ($)</span></header>
+<header><div class="header-left"><button class="menu-button" id="menuButton" aria-label="Model menüsünü aç" aria-expanded="false" onclick="toggleModelMenu(true)">☰</button><div class="brand"><div class="logo">▣</div><div><strong>TECH STOCK</strong><div class="sub">IPHONE YEDEK PARÇA STOKU</div></div></div></div><span class="sub">USD ($)</span></header>
+<div id="menuBackdrop" class="menu-backdrop" onclick="toggleModelMenu(false)"></div><aside id="modelDrawer" class="model-drawer" aria-label="iPhone model seçimi" aria-hidden="true"><div class="drawer-head"><div><strong>Model seç</strong><div class="sub">İstediğin iPhone modeline git</div></div><button class="drawer-close" onclick="toggleModelMenu(false)" aria-label="Menüyü kapat">×</button></div><input id="modelSearch" class="model-search" type="search" placeholder="Model ara… " oninput="renderModelMenu(this.value)"><div id="modelList" class="model-list"></div></aside>
 <div id="lowBanner" class="low-banner" role="status" aria-live="polite"><span class="low-banner-label">⚠ STOKU BİTEN PARÇALAR</span><div id="lowBannerTrack" class="low-banner-track"></div></div>
 <main>
  <div class="top"><div><h1>iPhone Stok Tablosu</h1><div class="muted">Modeller arasında sağa ve sola kaydır</div><div id="syncStatus" class="status">Veritabanına bağlanılıyor…</div></div><button onclick="loadProducts()">↻ Yenile</button></div>
@@ -92,10 +93,25 @@ function render(){
  updateNavigator();
 }
 function updateNavigator(){
+ renderModelMenu($('modelSearch')?.value||'');
  $('currentModel').textContent=models[activeIndex];
  $('modelCount').textContent='Model '+(activeIndex+1)+' / '+models.length;
  $('prev').disabled=activeIndex===0;$('next').disabled=activeIndex===models.length-1;
 }
+function renderModelMenu(query=''){
+ const list=$('modelList'),q=String(query).trim().toLocaleLowerCase('tr');
+ const filtered=models.map((name,index)=>({name,index})).filter(x=>x.name.toLocaleLowerCase('tr').includes(q));
+ list.innerHTML=filtered.length?filtered.map(x=>'<button class="model-option '+(x.index===activeIndex?'active':'')+'" onclick="selectModel('+x.index+')">'+esc(x.name)+(x.index===activeIndex?'<small>ŞU AN</small>':'')+'</button>').join(''):'<div class="model-empty">Model bulunamadı.</div>';
+}
+function toggleModelMenu(open){
+ const drawer=$('modelDrawer'),backdrop=$('menuBackdrop');
+ drawer.classList.toggle('open',open);backdrop.classList.toggle('open',open);
+ drawer.setAttribute('aria-hidden',String(!open));$('menuButton').setAttribute('aria-expanded',String(open));
+ document.body.style.overflow=open?'hidden':'';
+ if(open){renderModelMenu($('modelSearch').value);setTimeout(()=>$('modelSearch').focus(),80)}
+}
+function selectModel(index){toggleModelMenu(false);goTo(index);$('modelSearch').value='';renderModelMenu('')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleModelMenu(false)});
 function moveModel(delta){const target=Math.max(0,Math.min(models.length-1,activeIndex+delta));goTo(target)}
 function goTo(index){activeIndex=index;const page=$('track').children[index];if(page)page.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});updateNavigator()}
 $('track').addEventListener('scroll',()=>{const width=$('track').clientWidth;if(!width)return;const index=Math.round($('track').scrollLeft/width);if(index!==activeIndex&&index>=0&&index<models.length){activeIndex=index;updateNavigator()}});
