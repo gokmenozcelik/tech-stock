@@ -65,7 +65,7 @@ function getQty(model,part){return products.filter(p=>p.phone_model===model&&p.p
 function pageHTML(model){
  const modelParts=(model==="iPhone 8"||model==="iPhone 8 Plus")?["LCD Black","LCD White","OLED",...parts.filter(p=>p!=="LCD"&&p!=="OLED")]:parts;
  const rows=modelParts.map(part=>{const qty=getQty(model,part);return '<tr><td>'+esc(part)+'</td><td class="qty">'+qty+'</td><td class="stock '+(qty===0?'low':'')+'">'+(qty===0?'Stok yok':'Stokta')+'</td></tr>'}).join('');
- return '<section class="model-page"><div class="model-box"><div class="model-box-head"><strong>'+esc(model)+'</strong><span class="tag">YEDEK PARÇA</span></div><table><thead><tr><th>PARÇA TÜRÜ</th><th>ADET</th><th>DURUM</th></tr></thead><tbody>'+rows+'</tbody></table><div class="empty-note">Bu model için parça kalemleri listelenir.</div></div></section>';
+ return '<section class="model-page"><div class="model-box"><div class="model-box-head"><strong>'+esc(model)+'</strong><span class="tag">YEDEK PARÇA</span></div><table><thead><tr><th>PARÇA TÜRÜ</th><th>ADET</th><th>DURUM</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 function getLowStockItems(){
  const grouped=new Map();
