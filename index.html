@@ -120,17 +120,19 @@ async function editOutOfStockQty(id){
 }
 function scrollToOutOfStockTable(){ $('outOfStockTitle').scrollIntoView({behavior:'smooth',block:'start'}); }
 function handleLowStatKey(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToOutOfStockTable();}}
-function renderLastUpdate(){
- const latest=products.reduce((best,p)=>!p.updated_at||(best&&new Date(best.updated_at)>=new Date(p.updated_at))?best:p,null);
- if(!latest){$('lastUpdate').textContent='Son stok güncellemesi: Henüz kayıt yok';return}
- const date=new Date(latest.updated_at);
+async function loadLastStockUpdate(){
+ const {data,error}=await sb.rpc('latest_stock_change');
+ if(error){$('lastUpdate').textContent='Son stok güncellemesi okunamadı';return}
+ const latest=Array.isArray(data)?data[0]:null;
+ if(!latest){$('lastUpdate').textContent='Son stok güncellemesi: Henüz değişiklik kaydı yok';return}
+ const date=new Date(latest.changed_at);
  const formatted=Number.isNaN(date.getTime())?'—':date.toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'});
- $('lastUpdate').textContent='Son stok güncellemesi: '+formatted+' · '+latest.phone_model+' / '+latest.part_name;
+ $('lastUpdate').textContent='Son stok güncellemesi: '+formatted+' · '+latest.phone_model+' / '+latest.part_name+' ('+latest.old_quantity+' → '+latest.new_quantity+')';
 }
 function render(){
  $('track').innerHTML=models.map(pageHTML).join('');
  renderOutOfStockTable();
- renderLastUpdate();
+ loadLastStockUpdate();
  renderLowBanner();
  $('types').textContent=products.length;
  $('units').textContent=products.reduce((s,p)=>s+Number(p.quantity||0),0);
