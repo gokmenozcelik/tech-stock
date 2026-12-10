@@ -100,7 +100,7 @@ function renderOutOfStockTable(){
  const start=outOfStockPage*OUT_OF_STOCK_PAGE_SIZE;
  const visible=items.slice(start,start+OUT_OF_STOCK_PAGE_SIZE);
  $('outOfStockCount').textContent=items.length+' PARÇA';
- rows.innerHTML=items.length?visible.map(x=>'<tr><td>'+esc(x.model)+'</td><td>'+esc(x.part)+'</td><td><button class="out-stock-edit" onclick="editOutOfStockQty(\''+esc(x.id)+'\')" aria-label="'+esc(x.model)+' '+esc(x.part)+' stok adedini düzenle">0 adet ✎</button></td></tr>').join(''):'<tr><td colspan="3" class="out-of-stock-empty">Tüm parçalar stokta görünüyor ✓</td></tr>';
+ rows.innerHTML=items.length?visible.map(x=>'<tr><td>'+esc(x.model)+'</td><td>'+esc(x.part)+'</td><td><button class="out-stock-edit" type="button" onclick="window.editOutOfStockQty(\''+esc(x.id)+'\')" aria-label="'+esc(x.model)+' '+esc(x.part)+' stok adedini düzenle">0 adet ✎</button></td></tr>').join(''):'<tr><td colspan="3" class="out-of-stock-empty">Tüm parçalar stokta görünüyor ✓</td></tr>';
  $('outOfStockPageInfo').textContent='Sayfa '+(outOfStockPage+1)+' / '+totalPages;
  $('outOfStockPrev').disabled=outOfStockPage===0;
  $('outOfStockNext').disabled=outOfStockPage>=totalPages-1;
@@ -110,7 +110,7 @@ async function editOutOfStockQty(id){
  const item=products.find(p=>p.id===id);if(!item)return;
  const value=prompt(item.phone_model+' – '+item.part_name+' için yeni stok adedini gir:',String(item.quantity||0));
  if(value===null)return;
- const qtyText=value.trim();if(!/^\\d+$/.test(qtyText)){alert('Lütfen 0 veya daha büyük tam sayı gir.');return;}
+ const qtyText=value.trim();if(!/^\d+$/.test(qtyText)){alert('Lütfen 0 veya daha büyük tam sayı gir.');return;}
  const qty=Number(qtyText);if(!Number.isSafeInteger(qty)){alert('Geçerli bir adet gir.');return;}
  $('syncStatus').textContent='Stok güncelleniyor…';
  const {data,error}=await sb.from('inventory').update({quantity:qty}).eq('id',id).select('id,quantity').single();
