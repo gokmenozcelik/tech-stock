@@ -112,7 +112,7 @@ function render(){
  renderLowBanner();
  $('types').textContent=products.length;
  $('units').textContent=products.reduce((s,p)=>s+Number(p.quantity||0),0);
- $('low').textContent=products.filter(p=>Number(p.quantity||0)<=Number(p.minimum_stock||0)).length;
+ $('low').textContent=products.filter(p=>Number(p.quantity||0)===0).length;
  updateNavigator();
 }
 function updateNavigator(){
