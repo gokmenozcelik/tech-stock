@@ -10,7 +10,7 @@
 header{padding:15px max(18px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#101722;position:sticky;top:0;z-index:3}
 .header-left{display:flex;align-items:center;gap:13px}.menu-button{width:42px;height:42px;padding:0;font-size:21px;display:grid;place-items:center;background:var(--panel2)}.menu-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:8;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}.menu-backdrop.open{opacity:1;visibility:visible}.model-drawer{position:fixed;z-index:9;inset:0 auto 0 0;width:min(340px,88vw);background:#111a27;border-right:1px solid var(--line);padding:20px 16px;transform:translateX(-102%);transition:transform .24s ease;display:flex;flex-direction:column;box-shadow:18px 0 45px rgba(0,0,0,.35)}.model-drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.drawer-head strong{font-size:19px}.drawer-close{font-size:25px;width:40px;height:40px;padding:0}.model-search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;padding:12px;margin-bottom:12px;outline:none}.model-search:focus{border-color:var(--blue)}.model-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px}.model-option{width:100%;text-align:left;background:transparent;border-color:transparent;padding:11px 12px;font-weight:550}.model-option:hover,.model-option.active{background:#203a5b;border-color:#34577d;color:#fff}.model-option small{float:right;color:var(--muted);font-size:11px}.model-empty{color:var(--muted);padding:14px 10px;font-size:13px}.brand{display:flex;gap:12px;align-items:center}.logo{background:#203a5b;color:var(--blue);padding:10px;border-radius:12px;font-size:22px}.brand strong{letter-spacing:1px}.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
 main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{font-size:24px;margin:0}.muted{color:var(--muted)}button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--panel2);color:var(--txt)}button:disabled{opacity:.35;cursor:default}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat-clickable{cursor:pointer;transition:border-color .18s,background .18s}.stat-clickable:hover,.stat-clickable:focus-visible{border-color:var(--blue);background:#1a2738;outline:none}.out-of-stock-section{scroll-margin-top:90px}.stat small{color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}
 .navigator{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 12px}.model-count{color:var(--muted);font-size:13px;text-align:center;flex:1}.model-name{font-size:20px;font-weight:750;text-align:center;margin:0 0 12px}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:16px}.track::-webkit-scrollbar{display:none}
 .model-page{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0}
@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10p
  <section class="stats">
   <div class="stat"><small>Kayıtlı parça çeşidi</small><b id="types">0</b></div>
   <div class="stat"><small>Toplam stok adedi</small><b id="units">0</b></div>
-  <div class="stat"><small>Stok bekleyen parça</small><b id="low">0</b></div>
+  <div class="stat stat-clickable" role="button" tabindex="0" aria-label="Stokta olmayan parçalar tablosuna git" onclick="scrollToOutOfStockTable()" onkeydown="handleLowStatKey(event)"><small>Stok bekleyen parça</small><b id="low">0</b></div>
  </section>
  <div class="navigator">
   <button id="prev" onclick="moveModel(-1)">‹ Geri</button>
@@ -106,6 +106,8 @@ function renderOutOfStockTable(){
  $('outOfStockNext').disabled=outOfStockPage>=totalPages-1;
  $('outOfStockPagination').style.display=items.length>OUT_OF_STOCK_PAGE_SIZE?'flex':'none';
 }
+function scrollToOutOfStockTable(){ $('outOfStockTitle').scrollIntoView({behavior:'smooth',block:'start'}); }
+function handleLowStatKey(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();scrollToOutOfStockTable();}}
 function render(){
  $('track').innerHTML=models.map(pageHTML).join('');
  renderOutOfStockTable();
