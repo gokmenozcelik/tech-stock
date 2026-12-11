@@ -79,7 +79,7 @@ main{width:100%;max-width:100%;margin:12px auto;padding:0 9px}.top h1{font-size:
 <script>
 const SUPABASE_URL="https://umgwrgratvheprmbmlbd.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_a17Y9jpWozcO0_EAPaiz1Q_B5kb-Cas";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:(url,options={})=>{const headers=new Headers(options.headers||{});headers.set('Cache-Control','no-cache, no-store, max-age=0');headers.set('Pragma','no-cache');return fetch(url,{...options,headers,cache:'no-store'});}}});
 const models=[
  "iPhone 17 Pro Max","iPhone 17 Pro","iPhone 17","iPhone 17e","iPhone Air",
  "iPhone 16 Pro Max","iPhone 16 Pro","iPhone 16 Plus","iPhone 16e","iPhone 16",
@@ -236,10 +236,17 @@ function moveModel(delta){const target=Math.max(0,Math.min(models.length-1,activ
 function goTo(index){activeIndex=index;const page=$('track').children[index];if(page)page.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});updateNavigator()}
 $('track').addEventListener('scroll',()=>{const width=$('track').clientWidth;if(!width)return;const index=Math.round($('track').scrollLeft/width);if(index!==activeIndex&&index>=0&&index<models.length){activeIndex=index;updateNavigator()}});
 async function loadProducts(){
- $('syncStatus').textContent='Senkronize ediliyor…';
- const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at').order('phone_model').order('part_name');
- if(error){$('syncStatus').textContent='Veri alınamadı: '+error.message;return}
- products=data||[];$('syncStatus').textContent='✓ Bulut veritabanıyla senkronize';render();
+ const button=document.querySelector('.refresh-button');
+ if(button){button.disabled=true;button.textContent='↻ Yenileniyor…'}
+ $('syncStatus').textContent='Sunucudan güncel stoklar alınıyor…';
+ try{
+  const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at').order('phone_model').order('part_name');
+  if(error)throw error;
+  products=data||[];stockDrafts.clear();
+  $('syncStatus').textContent='✓ Güncel stoklar alındı · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  render();
+ }catch(error){$('syncStatus').textContent='Yenileme başarısız: '+(error?.message||'Bağlantı hatası');}
+ finally{if(button){button.disabled=false;button.textContent='↻ Yenile'}}
 }
 loadProducts();
 </script>
