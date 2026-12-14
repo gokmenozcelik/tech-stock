@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10p
 .scanner-move-in{background:#176b4b;border-color:#23865f}.scanner-move-out{background:#7f3030;border-color:#a64b4b}
 .scanner-assign{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .scanner-assign label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
-.scanner-muted{font-size:12px;color:var(--muted);line-height:1.5}
+.scanner-muted{font-size:12px;color:var(--muted);line-height:1.5}.case-form{display:grid;gap:9px}.case-form h2{margin:0}.case-form label{display:block;color:var(--muted);font-size:12px;margin-top:4px}.case-form input[type=file]{padding:9px}.case-form input,.case-form select{width:100%}
 @media(max-width:600px){
 .app-tabs{padding:0 9px;margin-top:12px;gap:6px}.app-tab{padding:10px 6px;font-size:12px}
 .scanner-wrap{margin:12px 9px;padding:12px;border-radius:12px}.scanner-wrap h2{font-size:18px}
@@ -137,6 +137,21 @@ main{width:100%;max-width:100%;margin:12px auto;padding:0 9px}.top h1{font-size:
    <select id="barcodeProductSelect" class="scanner-select"><option value="">Ürün seç…</option></select>
    <div class="scanner-actions"><button type="button" onclick="assignBarcodeToSelectedProduct()">Barkodu seçili ürüne kaydet</button></div>
    <p class="scanner-muted">Bu işlem seçtiğin ürünün barkod alanını doldurur; stok miktarını değiştirmez. Aynı ürün için daha önce kaydedilmiş barkodu kullanabilirsin.</p>
+  </div>
+  <div class="scanner-assign case-form">
+   <h2>＋ Yeni kılıf kaydı</h2>
+   <p class="scanner-help">Barkodu yukarıdan okut, kılıfın fotoğrafını çek ve stok kaydını oluştur.</p>
+   <label for="caseModel">Uyumlu iPhone modeli</label>
+   <select id="caseModel" class="scanner-select"><option value="">Model seç…</option></select>
+   <label for="caseVariant">Kılıf rengi / açıklaması (isteğe bağlı)</label>
+   <input id="caseVariant" class="scanner-select" type="text" maxlength="60" placeholder="Örn. Siyah, şeffaf, MagSafe">
+   <label for="caseQuantity">Başlangıç stok adedi</label>
+   <input id="caseQuantity" class="scanner-select" type="number" min="0" step="1" value="1">
+   <label for="casePhoto">Kılıf fotoğrafı</label>
+   <input id="casePhoto" class="scanner-select" type="file" accept="image/*" capture="environment">
+   <img id="casePhotoPreview" alt="Kılıf fotoğrafı önizlemesi" hidden style="display:none;max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:10px">
+   <div class="scanner-actions"><button id="saveCaseButton" class="scanner-primary" type="button" onclick="saveCaseProduct()">Fotoğrafla birlikte kaydet</button></div>
+   <p class="scanner-muted">Fotoğraf ve ürün kaydı ortak stok veritabanına kaydedilir. Fotoğraf en fazla 5 MB olmalı.</p>
   </div>
  </section>
 </main>
@@ -316,6 +331,44 @@ async function loadProducts(){
  finally{if(button){button.disabled=false;button.textContent='↻ Yenile'}}
 }
 
+
+function populateCaseModelOptions(){
+ const select=$('caseModel');if(!select)return;
+ select.innerHTML='<option value="">Model seç…</option>'+models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join('');
+}
+$('casePhoto')?.addEventListener('change',()=>{
+ const file=$('casePhoto').files?.[0],preview=$('casePhotoPreview');
+ if(!file){preview.hidden=true;preview.removeAttribute('src');return;}
+ if(!file.type.startsWith('image/')){setScannerStatus('Lütfen bir fotoğraf dosyası seç.',true);$('casePhoto').value='';return;}
+ preview.src=URL.createObjectURL(file);preview.hidden=false;preview.style.display='block';
+});
+async function saveCaseProduct(){
+ const button=$('saveCaseButton'),barcode=$('barcodeInput').value.trim(),model=$('caseModel').value;
+ const quantity=Number($('caseQuantity').value),variant=$('caseVariant').value.trim(),photo=$('casePhoto').files?.[0];
+ if(!barcode){setScannerStatus('Önce kılıfın barkodunu okut veya barkod numarasını gir.',true);return;}
+ if(!model){setScannerStatus('Kılıfın uyumlu olduğu iPhone modelini seç.',true);return;}
+ if(!Number.isSafeInteger(quantity)||quantity<0){setScannerStatus('Stok adedi 0 veya daha büyük tam sayı olmalı.',true);return;}
+ if(!photo){setScannerStatus('Kaydetmeden önce kılıfın fotoğrafını çek veya seç.',true);return;}
+ if(!photo.type.startsWith('image/')||photo.size>5*1024*1024){setScannerStatus('Fotoğraf biçimi desteklenmiyor veya dosya 5 MB sınırını aşıyor.',true);return;}
+ button.disabled=true;setScannerStatus('Fotoğraf yükleniyor…');
+ try{
+  const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'})[photo.type];
+  if(!ext)throw new Error('JPEG, PNG, WebP veya HEIC fotoğraf seç.');
+  const path='cases/'+crypto.randomUUID()+'.'+ext;
+  const {error:uploadError}=await sb.storage.from('case-photos').upload(path,photo,{contentType:photo.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {data:publicData}=sb.storage.from('case-photos').getPublicUrl(path);
+  const partName='Kılıf'+(variant?' - '+variant:'');
+  setScannerStatus('Ürün kaydı oluşturuluyor…');
+  const {data,error}=await sb.from('inventory').insert({phone_model:model,part_name:partName,quantity,minimum_stock:2,buy_price:0,sell_price:0,barcode,photo_url:publicData.publicUrl}).select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode,photo_url').single();
+  if(error)throw error;
+  products.push(data);renderBarcodeProductOptions();$('barcodeProductSelect').value=String(data.id);
+  showScannedProduct(data);$('scannerProductName').textContent=data.part_name;
+  setScannerStatus('Kılıf kaydedildi: '+data.phone_model+' · '+data.part_name+' · '+data.quantity+' adet.');
+  $('caseVariant').value='';$('caseQuantity').value='1';$('casePhoto').value='';$('casePhotoPreview').hidden=true;$('casePhotoPreview').style.display='none';$('casePhotoPreview').removeAttribute('src');
+ }catch(error){setScannerStatus('Kayıt başarısız: '+(error?.message||'Bilinmeyen hata'),true);}
+ finally{button.disabled=false;}
+}
 function switchAppTab(tab){
  const showScanner=tab==='scanner';
  $('dashboardTab').hidden=showScanner;
@@ -427,6 +480,7 @@ async function applyScannedStockMovement(direction){
  setScannerStatus(direction>0?'Stok girişi kaydedildi. Yeni stok: '+scannedProduct.quantity:'Stok çıkışı kaydedildi. Yeni stok: '+scannedProduct.quantity);
 }
 
+populateCaseModelOptions();
 loadProducts();
 </script>
 </body></html>
