@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>thefix baybrook</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.23/dist/index.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0d1119;--panel:#151d2a;--panel2:#1d2939;--line:#2b394d;--txt:#edf3fb;--muted:#9aabc0;--blue:#69aefc;--amber:#ffc36b;--green:#63d6a0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -19,7 +21,32 @@ main{max-width:1000px;margin:22px auto;padding:0 16px}.top{display:flex;justify-
 .model-box-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}.model-box-head strong{font-size:18px}.tag{font-size:11px;color:var(--blue);background:#203a5b;padding:5px 8px;border-radius:20px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;letter-spacing:.5px}td{font-size:14px}.qty{font-weight:750;font-variant-numeric:tabular-nums}.stock{font-size:12px;color:var(--green)}.stock-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;min-width:154px}.stock-step-group{display:flex;align-items:center;gap:9px;flex:0 0 auto}.stock-step{width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1;border-radius:9px}.stock-step.minus{color:#ffb4a8}.stock-step.plus{color:var(--green)}.stock-draft-value{min-width:28px;text-align:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}.stock-save{background:#176b4b;border-color:#23865f;padding:8px 11px;font-size:12px;white-space:nowrap}.stock-cancel{padding:8px 10px;font-size:12px;white-space:nowrap}.stock-pending{color:var(--amber);font-size:11px;margin-top:4px}.stock-save:disabled{opacity:.35}.low{color:var(--amber)}.empty-note{text-align:center;color:var(--muted);font-size:12px;margin-top:15px}
 .status{font-size:12px;color:var(--green);margin-top:5px}.low-banner{display:none;background:#7f1d1d;border-bottom:1px solid #ef4444;color:#fff;overflow:hidden;white-space:nowrap;padding:9px 0;font-size:14px;font-weight:650;letter-spacing:.2px}.low-banner.show{display:block}.low-banner-track{display:flex;width:max-content;min-width:max-content;will-change:transform;animation:stockTicker 30s linear infinite}.low-banner-content{display:block;flex:none;white-space:nowrap;padding-right:76px}@keyframes stockTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}.out-of-stock-section{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.out-of-stock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.out-of-stock-head h2{font-size:18px;margin:0}.out-of-stock-table-wrap{overflow-x:auto;overflow-y:auto;max-height:440px}.out-of-stock-section thead th{position:sticky;top:0;z-index:2}.out-of-stock-section table{min-width:320px}.out-of-stock-section td:last-child{color:#ff8d8d;font-weight:750}.urgent-stock-tag{display:inline-block;margin-left:7px;padding:3px 6px;border-radius:5px;background:#7f1d1d;color:#fff;font-size:9px;font-weight:800;letter-spacing:.4px;vertical-align:middle}.critical-stock-row td{background:rgba(127,29,29,.12)}.critical-stock-row td:first-child{border-left:3px solid #ef4444}.out-stock-edit{border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;padding:6px 10px;font:inherit;font-weight:750;cursor:pointer}.out-stock-edit:hover,.out-stock-edit:focus-visible{border-color:var(--blue);outline:none;background:var(--panel)}.out-of-stock-empty{text-align:center;color:var(--green);padding:18px 10px!important;font-weight:600}.out-of-stock-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}.out-of-stock-pagination button{padding:7px 11px;font-size:13px}.out-of-stock-pagination button:disabled{opacity:.35}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:15px}.last-update{font-size:12px;color:var(--muted);padding:12px 8px 22px;font-variant-numeric:tabular-nums}.last-update>strong{display:block;color:var(--txt);font-size:14px;margin-bottom:8px}.last-update-list{display:grid;gap:7px}.last-update-item{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.last-update-number{color:var(--blue);font-weight:750;width:16px}.last-update-detail{display:grid;gap:2px;flex:1;min-width:0}.last-update-detail b{color:var(--txt);font-size:12px}.last-update-detail small{font-size:11px}.last-update-qty{white-space:nowrap;color:var(--green);font-weight:750}.history-toggle{display:block;margin:10px auto 0;padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--txt);font:inherit;font-size:12px;cursor:pointer}.history-toggle:hover,.history-toggle:focus-visible{border-color:var(--blue);outline:none}
+.app-tabs{display:flex;gap:8px;max-width:1000px;margin:18px auto 0;padding:0 16px}
+.app-tab{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:12px;border-radius:11px}
+.app-tab.active{background:#203a5b;border-color:#4778aa;color:#fff}
+.scanner-wrap{max-width:720px;margin:18px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.scanner-wrap h2{margin:0 0 6px;font-size:21px}.scanner-help{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+.scanner-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.scanner-primary{background:#203a5b;border-color:#4778aa}.scanner-stop{background:#4a2528;border-color:#71383d}
+.scanner-video-wrap{background:#070b11;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:180px;display:grid;place-items:center}
+#scannerVideo{display:block;width:100%;max-height:340px;object-fit:cover}
+.scanner-status{font-size:13px;color:var(--muted);margin:10px 0;min-height:20px}
+.scanner-input-row{display:flex;gap:8px;margin:12px 0}
+.scanner-input-row input,.scanner-select,.scanner-qty{width:100%;min-width:0;background:#0d1420;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit}
+.scanner-input-row button{white-space:nowrap}
+.scanner-product{border:1px solid #315b49;background:#11251e;border-radius:12px;padding:14px;margin-top:14px}
+.scanner-product h3{margin:0 0 6px}.scanner-product p{margin:4px 0;color:var(--muted);font-size:13px}
+.scanner-move-row{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;margin-top:12px}
+.scanner-move-in{background:#176b4b;border-color:#23865f}.scanner-move-out{background:#7f3030;border-color:#a64b4b}
+.scanner-assign{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.scanner-assign label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.scanner-muted{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:600px){
+.app-tabs{padding:0 9px;margin-top:12px;gap:6px}.app-tab{padding:10px 6px;font-size:12px}
+.scanner-wrap{margin:12px 9px;padding:12px;border-radius:12px}.scanner-wrap h2{font-size:18px}
+.scanner-input-row{flex-direction:column}.scanner-input-row button{width:100%}
+.scanner-move-row{grid-template-columns:1fr 1fr}.scanner-qty{grid-column:1/-1}
+}
 /* Mobil satır: adet solda, +/- ve kaydet sağda */
 .model-box tbody tr{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .model-box tbody td:first-child{grid-column:1/-1}
@@ -59,6 +86,11 @@ main{width:100%;max-width:100%;margin:12px auto;padding:0 9px}.top h1{font-size:
 <div id="menuBackdrop" class="menu-backdrop" onclick="toggleModelMenu(false)"></div><aside id="modelDrawer" class="model-drawer" aria-label="iPhone model seçimi" aria-hidden="true"><div class="drawer-head"><div><strong>Model seç</strong><div class="sub">İstediğin iPhone modeline git</div></div><button class="drawer-close" onclick="toggleModelMenu(false)" aria-label="Menüyü kapat">×</button></div><input id="modelSearch" class="model-search" type="search" placeholder="Model ara… " oninput="renderModelMenu(this.value)"><div id="modelList" class="model-list"></div></aside>
 <div id="lowBanner" class="low-banner" role="status" aria-live="polite"><div id="lowBannerTrack" class="low-banner-track"></div></div>
 <main>
+ <nav class="app-tabs" aria-label="Ana sekmeler">
+  <button id="dashboardTabButton" class="app-tab active" type="button" onclick="switchAppTab('dashboard')">Stok Paneli</button>
+  <button id="scannerTabButton" class="app-tab" type="button" onclick="switchAppTab('scanner')">▦ Barkod Okut</button>
+ </nav>
+ <div id="dashboardTab">
  <div class="top"><div><h1>iPhone Stok Tablosu</h1><div class="muted">Modeller arasında sağa ve sola kaydır</div><div id="syncStatus" class="status">Veritabanına bağlanılıyor…</div></div></div>
  <section class="stats">
   <div class="stat"><small>Kayıtlı parça çeşidi</small><b id="types">0</b></div>
@@ -75,10 +107,43 @@ main{width:100%;max-width:100%;margin:12px auto;padding:0 9px}.top h1{font-size:
  <section class="out-of-stock-section" aria-labelledby="outOfStockTitle"><div class="out-of-stock-head"><h2 id="outOfStockTitle">Stokta Olmayan Parçalar</h2><span id="outOfStockCount" class="tag">0 PARÇA</span></div><div class="out-of-stock-table-wrap"><table><thead><tr><th>MODEL</th><th>PARÇA</th><th>STOK</th></tr></thead><tbody id="outOfStockRows"><tr><td colspan="3" class="muted">Yükleniyor…</td></tr></tbody></table></div><div id="outOfStockPagination" class="out-of-stock-pagination"><button id="outOfStockPrev" onclick="changeOutOfStockPage(-1)" disabled>‹ Önceki</button><span id="outOfStockPageInfo" class="muted">Sayfa 1 / 1</span><button id="outOfStockNext" onclick="changeOutOfStockPage(1)" disabled>Sonraki ›</button></div></section>
  <p class="note">Stok adetleri ortak veritabanından okunur. Herkes stok adetlerini değiştirebilir. Değişiklik geçmişi otomatik kaydedilir.</p>
  <div id="lastUpdate" class="last-update">Son stok güncellemesi: yükleniyor…</div>
+ </div>
+ <section id="scannerTab" class="scanner-wrap" hidden>
+  <h2>▦ Barkod ile stok işlemi</h2>
+  <p class="scanner-help">iPhone arka kamerasıyla EAN-13 veya Code 128 barkod okut. Kamera çalışmazsa barkod numarasını elle yazabilirsin.</p>
+  <div class="scanner-video-wrap"><video id="scannerVideo" playsinline muted hidden></video><div id="scannerCameraPlaceholder" class="scanner-muted">Kamera henüz açılmadı.</div></div>
+  <div class="scanner-actions">
+   <button id="scanStartButton" class="scanner-primary" type="button" onclick="startBarcodeScanner()">Kamerayı aç</button>
+   <button id="scanStopButton" class="scanner-stop" type="button" onclick="stopBarcodeScanner()" disabled>Kamerayı durdur</button>
+  </div>
+  <div id="scannerStatus" class="scanner-status" role="status" aria-live="polite">Hazır. Kamerayı açabilir veya barkod numarasını elle girebilirsin.</div>
+  <div class="scanner-input-row">
+   <input id="barcodeInput" type="text" inputmode="text" autocomplete="off" placeholder="Barkod numarasını gir / okut" aria-label="Barkod numarası" onkeydown="if(event.key==='Enter')findBarcodeProduct()">
+   <button type="button" class="scanner-primary" onclick="findBarcodeProduct()">Ürünü bul</button>
+  </div>
+  <div id="scannerProductCard" class="scanner-product" hidden>
+   <h3 id="scannerProductName">Ürün</h3>
+   <p id="scannerProductModel"></p>
+   <p id="scannerProductBarcode"></p>
+   <p>Mevcut stok: <strong id="scannerProductQty">0</strong> adet</p>
+   <div class="scanner-move-row">
+    <input id="scannerMoveQty" class="scanner-qty" type="number" min="1" step="1" value="1" aria-label="İşlem miktarı">
+    <button class="scanner-move-in" type="button" onclick="applyScannedStockMovement(1)">＋ Stok Girişi</button>
+    <button class="scanner-move-out" type="button" onclick="applyScannedStockMovement(-1)">－ Stok Çıkışı</button>
+   </div>
+  </div>
+  <div class="scanner-assign">
+   <label for="barcodeProductSelect">Barkod bulunamadıysa, bu barkodu bir ürüne bağla</label>
+   <select id="barcodeProductSelect" class="scanner-select"><option value="">Ürün seç…</option></select>
+   <div class="scanner-actions"><button type="button" onclick="assignBarcodeToSelectedProduct()">Barkodu seçili ürüne kaydet</button></div>
+   <p class="scanner-muted">Bu işlem seçtiğin ürünün barkod alanını doldurur; stok miktarını değiştirmez. Aynı ürün için daha önce kaydedilmiş barkodu kullanabilirsin.</p>
+  </div>
+ </section>
 </main>
 <script>
 const SUPABASE_URL="https://umgwrgratvheprmbmlbd.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_a17Y9jpWozcO0_EAPaiz1Q_B5kb-Cas";
+if(!window.BarcodeDetector && window.barcodeDetectorPolyfill?.BarcodeDetectorPolyfill){window.BarcodeDetector=window.barcodeDetectorPolyfill.BarcodeDetectorPolyfill;}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:(url,options={})=>{const headers=new Headers(options.headers||{});headers.set('Cache-Control','no-cache, no-store, max-age=0');headers.set('Pragma','no-cache');return fetch(url,{...options,headers,cache:'no-store'});}}});
 const models=[
  "iPhone 17 Pro Max","iPhone 17 Pro","iPhone 17","iPhone 17e","iPhone Air",
@@ -93,6 +158,7 @@ const models=[
 ];
 const parts=["LCD","OLED","Batarya","Charging Port","Back Camera","Back Camera Lens","Front Camera","Ear Speaker","Loudspeaker"];
 let products=[],activeIndex=0,showAllStockChanges=false;
+let barcodeDetector=null,barcodeStream=null,barcodeScanTimer=null,barcodeScannerRunning=false,scannedProduct=null;
 const stockDrafts=new Map(),savingStockIds=new Set();
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -207,6 +273,7 @@ function render(){
  renderOutOfStockTable();
  loadLastStockUpdate();
  renderLowBanner();
+ renderBarcodeProductOptions();
  $('types').textContent=products.length;
  $('units').textContent=products.reduce((s,p)=>s+Number(p.quantity||0),0);
  $('low').textContent=products.filter(p=>Number(p.quantity||0)===0).length;
@@ -240,7 +307,7 @@ async function loadProducts(){
  if(button){button.disabled=true;button.textContent='↻ Yenileniyor…'}
  $('syncStatus').textContent='Sunucudan güncel stoklar alınıyor…';
  try{
-  const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at').order('phone_model').order('part_name');
+  const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode').order('phone_model').order('part_name');
   if(error)throw error;
   products=data||[];stockDrafts.clear();
   $('syncStatus').textContent='✓ Güncel stoklar alındı · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
@@ -248,6 +315,118 @@ async function loadProducts(){
  }catch(error){$('syncStatus').textContent='Yenileme başarısız: '+(error?.message||'Bağlantı hatası');}
  finally{if(button){button.disabled=false;button.textContent='↻ Yenile'}}
 }
+
+function switchAppTab(tab){
+ const showScanner=tab==='scanner';
+ $('dashboardTab').hidden=showScanner;
+ $('scannerTab').hidden=!showScanner;
+ $('dashboardTabButton').classList.toggle('active',!showScanner);
+ $('scannerTabButton').classList.toggle('active',showScanner);
+ if(!showScanner)stopBarcodeScanner();
+ else setTimeout(()=>$('barcodeInput').focus(),80);
+}
+function setScannerStatus(message,isError=false){
+ $('scannerStatus').textContent=message;
+ $('scannerStatus').style.color=isError?'#ff9b91':'var(--muted)';
+}
+function stopBarcodeScanner(){
+ barcodeScannerRunning=false;
+ if(barcodeScanTimer){clearTimeout(barcodeScanTimer);barcodeScanTimer=null;}
+ if(barcodeStream){barcodeStream.getTracks().forEach(track=>track.stop());barcodeStream=null;}
+ const video=$('scannerVideo');video.pause();video.srcObject=null;video.hidden=true;
+ $('scannerCameraPlaceholder').hidden=false;
+ $('scanStartButton').disabled=false;$('scanStopButton').disabled=true;
+}
+async function startBarcodeScanner(){
+ if(!navigator.mediaDevices?.getUserMedia){setScannerStatus('Bu tarayıcı kamera erişimini desteklemiyor. HTTPS bağlantısını veya manuel barkod girişini kullan.',true);return;}
+ try{
+  const Detector=window.BarcodeDetector||window.barcodeDetectorPolyfill?.BarcodeDetectorPolyfill;
+  if(!Detector)throw new Error('Barkod tarama bileşeni yüklenemedi. Sayfayı yenileyip tekrar dene.');
+  barcodeDetector=new Detector({formats:['ean_13','code_128','upc_a','upc_e','ean_8','code_39']});
+  barcodeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  const video=$('scannerVideo');video.srcObject=barcodeStream;video.hidden=false;$('scannerCameraPlaceholder').hidden=true;
+  await video.play();barcodeScannerRunning=true;
+  $('scanStartButton').disabled=true;$('scanStopButton').disabled=false;
+  setScannerStatus('Kamera açık. Barkodu görüntünün ortasına getir.');
+  scanBarcodeFrame();
+ }catch(error){
+  stopBarcodeScanner();
+  setScannerStatus('Kamera açılamadı: '+(error?.message||'Kamera iznini kontrol et. HTTPS gerekli olabilir.'),true);
+ }
+}
+async function scanBarcodeFrame(){
+ if(!barcodeScannerRunning)return;
+ try{
+  const found=await barcodeDetector.detect($('scannerVideo'));
+  if(!barcodeScannerRunning)return;
+  if(found&&found.length&&found[0].rawValue){
+   const value=String(found[0].rawValue).trim();
+   $('barcodeInput').value=value;stopBarcodeScanner();
+   setScannerStatus('Barkod okundu: '+value);
+   await findBarcodeProduct();return;
+  }
+ }catch(error){setScannerStatus('Okuma deneniyor… Barkodu kameraya yaklaştır.',false);}
+ if(barcodeScannerRunning)barcodeScanTimer=setTimeout(scanBarcodeFrame,280);
+}
+function renderBarcodeProductOptions(){
+ const select=$('barcodeProductSelect');if(!select)return;
+ const previous=select.value;
+ const sorted=[...products].sort((a,b)=>(a.phone_model+' '+a.part_name).localeCompare(b.phone_model+' '+b.part_name,'tr'));
+ select.innerHTML='<option value="">Ürün seç…</option>'+sorted.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.phone_model)+' – '+esc(p.part_name)+' (Stok: '+Number(p.quantity||0)+')</option>').join('');
+ if(previous&&sorted.some(p=>String(p.id)===previous))select.value=previous;
+}
+function showScannedProduct(product){
+ scannedProduct=product;
+ const card=$('scannerProductCard');
+ if(!product){card.hidden=true;return;}
+ $('scannerProductName').textContent=product.part_name;
+ $('scannerProductModel').textContent=product.phone_model;
+ $('scannerProductBarcode').textContent='Barkod: '+(product.barcode||$('barcodeInput').value.trim());
+ $('scannerProductQty').textContent=Number(product.quantity||0);
+ $('scannerMoveQty').value='1';
+ card.hidden=false;
+}
+async function findBarcodeProduct(){
+ const code=$('barcodeInput').value.trim();
+ if(!code){setScannerStatus('Önce barkod numarası gir veya kamerayla okut.',true);return;}
+ setScannerStatus('Barkod aranıyor…');showScannedProduct(null);
+ const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode').eq('barcode',code).limit(2);
+ if(error){setScannerStatus('Ürün aranamadı: '+error.message,true);return;}
+ if(!data||data.length===0){setScannerStatus('Bu barkod kayıtlı değil. Aşağıdan ürünü seçip barkodu bağlayabilirsin.');return;}
+ if(data.length>1){setScannerStatus('Bu barkod birden fazla üründe kayıtlı. Ürün seçimini kontrol et.',true);return;}
+ const product=data[0];showScannedProduct(product);
+ setScannerStatus('Ürün bulundu. Giriş veya çıkış miktarını seç.');
+}
+async function assignBarcodeToSelectedProduct(){
+ const code=$('barcodeInput').value.trim(),id=$('barcodeProductSelect').value;
+ if(!code){setScannerStatus('Önce barkodu okut veya numarasını gir.',true);return;}
+ if(!id){setScannerStatus('Önce listeden bir ürün seç.',true);return;}
+ const product=products.find(p=>String(p.id)===id);if(!product){setScannerStatus('Seçilen ürün bulunamadı. Stok listesini yenile.',true);return;}
+ setScannerStatus('Barkod ürüne kaydediliyor…');
+ const {data,error}=await sb.from('inventory').update({barcode:code}).eq('id',id).select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode').single();
+ if(error){setScannerStatus('Barkod kaydedilemedi: '+error.message,true);return;}
+ Object.assign(product,data);showScannedProduct(product);renderBarcodeProductOptions();
+ $('barcodeProductSelect').value=id;
+ setScannerStatus('Barkod '+product.phone_model+' – '+product.part_name+' ürününe kaydedildi.');
+}
+async function applyScannedStockMovement(direction){
+ if(!scannedProduct){setScannerStatus('Önce bir ürün barkodu bul.',true);return;}
+ const amount=Number($('scannerMoveQty').value);
+ if(!Number.isSafeInteger(amount)||amount<1){setScannerStatus('İşlem miktarı en az 1 olan tam sayı olmalı.',true);return;}
+ const current=Number(scannedProduct.quantity||0),next=current+(direction*amount);
+ if(next<0){setScannerStatus('Stok çıkışı mevcut stoktan fazla olamaz.',true);return;}
+ setScannerStatus('Stok hareketi kaydediliyor…');
+ const {data,error}=await sb.from('inventory').update({quantity:next}).eq('id',scannedProduct.id).select('id,quantity,updated_at').single();
+ if(error){setScannerStatus('Stok hareketi kaydedilemedi: '+error.message,true);return;}
+ scannedProduct.quantity=Number(data.quantity);scannedProduct.updated_at=data.updated_at;
+ const local=products.find(p=>String(p.id)===String(scannedProduct.id));
+ if(local){local.quantity=scannedProduct.quantity;local.updated_at=data.updated_at;}
+ $('scannerProductQty').textContent=scannedProduct.quantity;
+ renderBarcodeProductOptions();$('barcodeProductSelect').value=String(scannedProduct.id);
+ render();showScannedProduct(scannedProduct);
+ setScannerStatus(direction>0?'Stok girişi kaydedildi. Yeni stok: '+scannedProduct.quantity:'Stok çıkışı kaydedildi. Yeni stok: '+scannedProduct.quantity);
+}
+
 loadProducts();
 </script>
 </body></html>
