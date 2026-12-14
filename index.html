@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>thefix baybrook</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.9.15/dist/index.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@undecaf/barcode-detector-polyfill@0.9.23/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0d1119;--panel:#151d2a;--panel2:#1d2939;--line:#2b394d;--txt:#edf3fb;--muted:#9aabc0;--blue:#69aefc;--amber:#ffc36b;--green:#63d6a0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -158,7 +158,6 @@ main{width:100%;max-width:100%;margin:12px auto;padding:0 9px}.top h1{font-size:
 <script>
 const SUPABASE_URL="https://umgwrgratvheprmbmlbd.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_a17Y9jpWozcO0_EAPaiz1Q_B5kb-Cas";
-if(!window.BarcodeDetector && window.barcodeDetectorPolyfill?.BarcodeDetectorPolyfill){window.BarcodeDetector=window.barcodeDetectorPolyfill.BarcodeDetectorPolyfill;}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:(url,options={})=>{const headers=new Headers(options.headers||{});headers.set('Cache-Control','no-cache, no-store, max-age=0');headers.set('Pragma','no-cache');return fetch(url,{...options,headers,cache:'no-store'});}}});
 const models=[
  "iPhone 17 Pro Max","iPhone 17 Pro","iPhone 17","iPhone 17e","iPhone Air",
@@ -173,7 +172,7 @@ const models=[
 ];
 const parts=["LCD","OLED","Batarya","Charging Port","Back Camera","Back Camera Lens","Front Camera","Ear Speaker","Loudspeaker"];
 let products=[],activeIndex=0,showAllStockChanges=false;
-let barcodeDetector=null,barcodeStream=null,barcodeScanTimer=null,barcodeScannerRunning=false,scannedProduct=null;
+let barcodeReader=null,barcodeControls=null,barcodeStream=null,barcodeScanTimer=null,barcodeScannerRunning=false,scannedProduct=null;
 const stockDrafts=new Map(),savingStockIds=new Set();
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -385,6 +384,7 @@ function setScannerStatus(message,isError=false){
 function stopBarcodeScanner(){
  barcodeScannerRunning=false;
  if(barcodeScanTimer){clearTimeout(barcodeScanTimer);barcodeScanTimer=null;}
+ if(barcodeControls){try{barcodeControls.stop();}catch(e){}barcodeControls=null;}
  if(barcodeStream){barcodeStream.getTracks().forEach(track=>track.stop());barcodeStream=null;}
  const video=$('scannerVideo');video.pause();video.srcObject=null;video.hidden=true;
  $('scannerCameraPlaceholder').hidden=false;
@@ -393,33 +393,31 @@ function stopBarcodeScanner(){
 async function startBarcodeScanner(){
  if(!navigator.mediaDevices?.getUserMedia){setScannerStatus('Bu tarayıcı kamera erişimini desteklemiyor. HTTPS bağlantısını veya manuel barkod girişini kullan.',true);return;}
  try{
-  const Detector=window.BarcodeDetector||window.barcodeDetectorPolyfill?.BarcodeDetectorPolyfill;
-  if(!Detector)throw new Error('Barkod tarama bileşeni yüklenemedi. Sayfayı yenileyip tekrar dene.');
-  barcodeDetector=new Detector({formats:['ean_13','code_128','upc_a','upc_e','ean_8','code_39']});
-  barcodeStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-  const video=$('scannerVideo');video.srcObject=barcodeStream;video.hidden=false;$('scannerCameraPlaceholder').hidden=true;
-  await video.play();barcodeScannerRunning=true;
-  $('scanStartButton').disabled=true;$('scanStopButton').disabled=false;
+  if(!window.ZXingBrowser?.BrowserMultiFormatReader)throw new Error('Barkod okuyucu kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenile.');
+  barcodeReader=new ZXingBrowser.BrowserMultiFormatReader();
+  const video=$('scannerVideo');video.hidden=false;$('scannerCameraPlaceholder').hidden=true;
+  $('scanStartButton').disabled=true;
+  setScannerStatus('Kamera başlatılıyor…');
+  barcodeScannerRunning=true;
+  barcodeControls=await barcodeReader.decodeFromVideoDevice(undefined,video,(result,error,controls)=>{
+   if(controls&&!barcodeControls)barcodeControls=controls;
+   if(!barcodeScannerRunning)return;
+   if(result&&result.getText){
+    const value=String(result.getText()).trim();
+    if(value){
+     $('barcodeInput').value=value;stopBarcodeScanner();
+     setScannerStatus('Barkod okundu: '+value);
+     findBarcodeProduct();
+    }
+   }
+  });
+  if(!barcodeScannerRunning&&barcodeControls){barcodeControls.stop();barcodeControls=null;return;}
+  $('scanStopButton').disabled=false;
   setScannerStatus('Kamera açık. Barkodu görüntünün ortasına getir.');
-  scanBarcodeFrame();
  }catch(error){
   stopBarcodeScanner();
   setScannerStatus('Kamera açılamadı: '+(error?.message||'Kamera iznini kontrol et. HTTPS gerekli olabilir.'),true);
  }
-}
-async function scanBarcodeFrame(){
- if(!barcodeScannerRunning)return;
- try{
-  const found=await barcodeDetector.detect($('scannerVideo'));
-  if(!barcodeScannerRunning)return;
-  if(found&&found.length&&found[0].rawValue){
-   const value=String(found[0].rawValue).trim();
-   $('barcodeInput').value=value;stopBarcodeScanner();
-   setScannerStatus('Barkod okundu: '+value);
-   await findBarcodeProduct();return;
-  }
- }catch(error){setScannerStatus('Okuma deneniyor… Barkodu kameraya yaklaştır.',false);}
- if(barcodeScannerRunning)barcodeScanTimer=setTimeout(scanBarcodeFrame,280);
 }
 function renderBarcodeProductOptions(){
  const select=$('barcodeProductSelect');if(!select)return;
