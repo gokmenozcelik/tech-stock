@@ -122,7 +122,7 @@ main{width:100%;max-width:100%;margin:12px auto;padding:0 9px}.top h1{font-size:
    <button type="button" class="scanner-primary" onclick="findBarcodeProduct()">Ürünü bul</button>
   </div>
   <div id="scannerProductCard" class="scanner-product" hidden>
-   <h3 id="scannerProductName">Ürün</h3>
+   <img id="scannerProductPhoto" alt="Ürün fotoğrafı" hidden style="display:none;width:100%;max-height:190px;object-fit:contain;border-radius:9px;margin-bottom:10px"><h3 id="scannerProductName">Ürün</h3>
    <p id="scannerProductModel"></p>
    <p id="scannerProductBarcode"></p>
    <p>Mevcut stok: <strong id="scannerProductQty">0</strong> adet</p>
@@ -322,7 +322,7 @@ async function loadProducts(){
  if(button){button.disabled=true;button.textContent='↻ Yenileniyor…'}
  $('syncStatus').textContent='Sunucudan güncel stoklar alınıyor…';
  try{
-  const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode').order('phone_model').order('part_name');
+  const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode,photo_url').order('phone_model').order('part_name');
   if(error)throw error;
   products=data||[];stockDrafts.clear();
   $('syncStatus').textContent='✓ Güncel stoklar alındı · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
@@ -433,6 +433,7 @@ function showScannedProduct(product){
  const card=$('scannerProductCard');
  if(!product){card.hidden=true;return;}
  $('scannerProductName').textContent=product.part_name;
+ const photo=$('scannerProductPhoto');if(product.photo_url){photo.src=product.photo_url;photo.hidden=false;photo.style.display='block';}else{photo.hidden=true;photo.style.display='none';photo.removeAttribute('src');}
  $('scannerProductModel').textContent=product.phone_model;
  $('scannerProductBarcode').textContent='Barkod: '+(product.barcode||$('barcodeInput').value.trim());
  $('scannerProductQty').textContent=Number(product.quantity||0);
@@ -443,7 +444,7 @@ async function findBarcodeProduct(){
  const code=$('barcodeInput').value.trim();
  if(!code){setScannerStatus('Önce barkod numarası gir veya kamerayla okut.',true);return;}
  setScannerStatus('Barkod aranıyor…');showScannedProduct(null);
- const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode').eq('barcode',code).limit(2);
+ const {data,error}=await sb.from('inventory').select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode,photo_url').eq('barcode',code).limit(2);
  if(error){setScannerStatus('Ürün aranamadı: '+error.message,true);return;}
  if(!data||data.length===0){setScannerStatus('Bu barkod kayıtlı değil. Aşağıdan ürünü seçip barkodu bağlayabilirsin.');return;}
  if(data.length>1){setScannerStatus('Bu barkod birden fazla üründe kayıtlı. Ürün seçimini kontrol et.',true);return;}
@@ -456,7 +457,7 @@ async function assignBarcodeToSelectedProduct(){
  if(!id){setScannerStatus('Önce listeden bir ürün seç.',true);return;}
  const product=products.find(p=>String(p.id)===id);if(!product){setScannerStatus('Seçilen ürün bulunamadı. Stok listesini yenile.',true);return;}
  setScannerStatus('Barkod ürüne kaydediliyor…');
- const {data,error}=await sb.from('inventory').update({barcode:code}).eq('id',id).select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode').single();
+ const {data,error}=await sb.from('inventory').update({barcode:code}).eq('id',id).select('id,phone_model,part_name,quantity,minimum_stock,updated_at,barcode,photo_url').single();
  if(error){setScannerStatus('Barkod kaydedilemedi: '+error.message,true);return;}
  Object.assign(product,data);showScannedProduct(product);renderBarcodeProductOptions();
  $('barcodeProductSelect').value=id;
