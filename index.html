@@ -393,10 +393,6 @@ function switchAppTab(tab){
   if(!showScanner)stopBarcodeScanner();
   if(showCases)renderCaseInventory();
   if(showScanner)setTimeout(()=>$('barcodeInput').focus(),80);
- }catch(error){
-  stopBarcodeScanner();
-  setScannerStatus('Kamera açılamadı: '+(error?.message||'Kamera iznini kontrol et. HTTPS gerekli olabilir.'),true);
- }
 }
 function renderBarcodeProductOptions(){
  const select=$('barcodeProductSelect');if(!select)return;
